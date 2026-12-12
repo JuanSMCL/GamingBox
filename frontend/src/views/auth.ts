@@ -21,7 +21,7 @@ function authLayout(title: string, subtitle: string, form: HTMLFormElement, foot
     'section',
     { class: 'auth' },
     h('div', { class: 'auth__card' },
-      h('div', { class: 'brand brand--big' }, 'Game', h('span', null, 'Boxd')),
+      h('div', { class: 'brand brand--big' }, 'Gaming', h('span', null, 'Box')),
       h('h1', null, title),
       h('p', { class: 'muted' }, subtitle),
       form,

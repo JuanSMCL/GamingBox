@@ -1,9 +1,9 @@
 openapi: 3.0.3
 info:
-  title: GameBoxd API (API Gateway)
+  title: GamingBox API (API Gateway)
   version: 1.0.0
   description: |
-    GameBoxd public API. It is the only API the frontend uses: the Gateway verifies the token,
+    GamingBox public API. It is the only API the frontend uses: the Gateway verifies the token,
     forwards each request to the right microservice and combines several services when needed.
 
     - Authentication: JWT in the `Authorization: Bearer <token>` header (obtained from `/auth/login`).

@@ -1,5 +1,5 @@
 -- =====================================================================
--- 02_seed.sql - Datos de prueba para GameBoxd
+-- 02_seed.sql - Datos de prueba para GamingBox
 -- =====================================================================
 -- Se ejecuta después de 01_schema.sql (orden alfabético).
 -- Son datos FICTICIOS/de ejemplo solo para desarrollo: sirven para probar

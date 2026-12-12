@@ -22,7 +22,7 @@ export async function homeView(page: HTMLElement): Promise<void> {
     ),
     summary,
     h('section', { class: 'section' }, h('h2', null, 'Jugando ahora'), playing),
-    h('section', { class: 'section' }, h('h2', null, 'Populares en GameBoxd'), popular),
+    h('section', { class: 'section' }, h('h2', null, 'Populares en GamingBox'), popular),
   );
 
   // Las tres cargas van en paralelo; si una falla, las demás se muestran igual

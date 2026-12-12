@@ -1,4 +1,4 @@
-# GameBoxd
+# GamingBox
 
 Web application for managing your video game library: search for games, save them with
 a status (want to play, playing, completed, dropped), mark favourites, rate them and
@@ -47,7 +47,7 @@ More detail: [docs/architecture/architecture.md](docs/architecture/architecture.
 ## Repository structure
 
 ```
-GameBoxd/
+GamingBox/
 ├── frontend/                     SPA (Vite + TypeScript) + nginx.conf
 ├── api-gateway/                  Entry point, JWT, routing, orchestration
 ├── services/
@@ -190,3 +190,7 @@ adding to the library, duplicates, statuses, ratings, validation, statistics and
 For production: the images from this `docker-compose`, a managed cloud PostgreSQL, HTTPS
 in front of nginx (for example with a reverse proxy or the provider's load balancer), and secrets
 as the provider's environment variables, never in the repository.
+
+## Repository Link
+
+https://github.com/JuanSMCL/GameBoxd.git

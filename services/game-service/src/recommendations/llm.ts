@@ -92,7 +92,7 @@ export async function pickWithLlm(
         messages: [
           {
             role: 'system',
-            content: 'Eres un experto en videojuegos que recomienda juegos a los usuarios de GameBoxd. Respondes solo con JSON válido.',
+            content: 'Eres un experto en videojuegos que recomienda juegos a los usuarios de GamingBox. Respondes solo con JSON válido.',
           },
           { role: 'user', content: buildPrompt(items, top, candidates, limit) },
         ],

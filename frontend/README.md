@@ -1,6 +1,6 @@
 # Frontend
 
-GameBoxd SPA in HTML5 + TypeScript, with no framework, using Vite as the development
+GamingBox SPA in HTML5 + TypeScript, with no framework, using Vite as the development
 server and bundler.
 
 ## Getting started (local)

@@ -1,6 +1,6 @@
 # Game Service
 
-GameBoxd microservice (Node.js + TypeScript + Express 5): video game catalogue,
+GamingBox microservice (Node.js + TypeScript + Express 5): video game catalogue,
 IGDB search and importing games into PostgreSQL.
 
 ## Getting started (local)

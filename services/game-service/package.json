@@ -1,7 +1,7 @@
 {
-  "name": "gameboxd-game-service",
+  "name": "gamingbox-game-service",
   "version": "0.1.0",
-  "description": "GameBoxd - Game Service: catálogo de videojuegos e integración con IGDB",
+  "description": "GamingBox - Game Service: catálogo de videojuegos e integración con IGDB",
   "private": true,
   "type": "module",
   "scripts": {

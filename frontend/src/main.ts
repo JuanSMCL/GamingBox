@@ -46,7 +46,7 @@ const logoutButton = h('button', {
 }, 'Salir');
 
 const header = h('header', { class: 'topbar' },
-  h('a', { class: 'brand', href: '#/' }, 'Game', h('span', null, 'Boxd')),
+  h('a', { class: 'brand', href: '#/' }, 'Gaming', h('span', null, 'Box')),
   h('nav', { class: 'nav' }, navLinks),
   h('div', { class: 'topbar__user' }, userName, logoutButton),
 );

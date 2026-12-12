@@ -1,7 +1,7 @@
 // Sesión del usuario: el token JWT se guarda en localStorage para no perderlo al recargar.
 import type { User } from './types';
 
-const TOKEN_KEY = 'gameboxd_token';
+const TOKEN_KEY = 'gamingbox_token';
 let currentUser: User | null = null;
 
 export function getToken(): string | null {

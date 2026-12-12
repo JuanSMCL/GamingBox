@@ -1,5 +1,5 @@
 # =====================================================================
-# GameBoxd - sistema completo con Docker Compose
+# GamingBox - sistema completo con Docker Compose
 # =====================================================================
 #   cp .env.example .env        (y rellena JWT_SECRET y las claves de Twitch)
 #   docker compose up --build
@@ -9,7 +9,7 @@
 # Los microservicios y PostgreSQL solo son accesibles dentro de la red de Docker:
 # se comunican por el nombre del servicio (postgres, game-service, ...).
 # =====================================================================
-name: gameboxd
+name: gamingbox
 
 services:
   # ---------------------------------------------------------------
@@ -17,7 +17,7 @@ services:
   # ---------------------------------------------------------------
   postgres:
     image: postgres:16-alpine
-    container_name: gameboxd-postgres
+    container_name: gamingbox-postgres
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-gameboxd}
@@ -25,7 +25,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-gameboxd_pass}
     volumes:
       # Datos persistentes (solo se borran con "docker compose down -v")
-      - gameboxd_pgdata:/var/lib/postgresql/data
+      - gamingbox_pgdata:/var/lib/postgresql/data
       # Primera vez: 01_schema.sql, 02_seed.sql y 99_migrations.sh (en ese orden)
       - ./db/init:/docker-entrypoint-initdb.d:ro
       # Migraciones que aplica 99_migrations.sh
@@ -44,7 +44,7 @@ services:
   # ---------------------------------------------------------------
   user-library-service:
     build: ./services/user-library-service
-    container_name: gameboxd-user-library
+    container_name: gamingbox-user-library
     restart: unless-stopped
     environment:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-gameboxd_user}:${POSTGRES_PASSWORD:-gameboxd_pass}@postgres:5432/${POSTGRES_DB:-gameboxd}
@@ -64,7 +64,7 @@ services:
   # ---------------------------------------------------------------
   game-service:
     build: ./services/game-service
-    container_name: gameboxd-game-service
+    container_name: gamingbox-game-service
     restart: unless-stopped
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-gameboxd_user}:${POSTGRES_PASSWORD:-gameboxd_pass}@postgres:5432/${POSTGRES_DB:-gameboxd}
@@ -86,7 +86,7 @@ services:
   # ---------------------------------------------------------------
   api-gateway:
     build: ./api-gateway
-    container_name: gameboxd-api-gateway
+    container_name: gamingbox-api-gateway
     restart: unless-stopped
     environment:
       USER_SERVICE_URL: http://user-library-service:8000
@@ -111,7 +111,7 @@ services:
   # ---------------------------------------------------------------
   frontend:
     build: ./frontend
-    container_name: gameboxd-frontend
+    container_name: gamingbox-frontend
     restart: unless-stopped
     ports:
       - "${FRONTEND_PORT:-8080}:80"
@@ -120,4 +120,4 @@ services:
         condition: service_healthy
 
 volumes:
-  gameboxd_pgdata:
+  gamingbox_pgdata:

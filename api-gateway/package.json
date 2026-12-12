@@ -1,7 +1,7 @@
 {
-  "name": "gameboxd-api-gateway",
+  "name": "gamingbox-api-gateway",
   "version": "0.1.0",
-  "description": "GameBoxd - API Gateway: punto de entrada único para el frontend",
+  "description": "GamingBox - API Gateway: punto de entrada único para el frontend",
   "private": true,
   "type": "module",
   "scripts": {

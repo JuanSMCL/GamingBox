@@ -43,7 +43,7 @@ check() {
   fi
 }
 
-echo "Probando GameBoxd en $BASE"
+echo "Probando GamingBox en $BASE"
 echo
 
 echo "1. Infraestructura"

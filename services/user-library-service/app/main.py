@@ -6,7 +6,7 @@ from app.deps import DbSession
 from app.routers import auth, library, ratings, stats, users
 
 app = FastAPI(
-    title="GameBoxd - User & Library Service",
+    title="GamingBox - User & Library Service",
     description="Usuarios, autenticación, biblioteca personal, valoraciones y estadísticas.",
     version="0.1.0",
 )

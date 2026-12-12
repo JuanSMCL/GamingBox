@@ -1,7 +1,7 @@
 {
-  "name": "gameboxd-frontend",
+  "name": "gamingbox-frontend",
   "version": "0.1.0",
-  "description": "GameBoxd - Frontend SPA (HTML5 + TypeScript + Vite)",
+  "description": "GamingBox - Frontend SPA (HTML5 + TypeScript + Vite)",
   "private": true,
   "type": "module",
   "scripts": {

@@ -1,6 +1,6 @@
-# GameBoxd architecture
+# GamingBox architecture
 
-GameBoxd follows a **microservices** architecture with an **API Gateway** as the
+GamingBox follows a **microservices** architecture with an **API Gateway** as the
 single entry point. Each component is deployed in its own Docker container.
 
 ```mermaid

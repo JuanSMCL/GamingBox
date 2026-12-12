@@ -54,7 +54,7 @@ export async function recommend(req: RecommendationRequest): Promise<Recommendat
     response = {
       source: 'popular',
       top_genres: [],
-      recommendations: popular.map((c) => toRecommendation(c, 'Uno de los juegos más populares de GameBoxd.')),
+      recommendations: popular.map((c) => toRecommendation(c, 'Uno de los juegos más populares de GamingBox.')),
       generated_at: new Date().toISOString(),
     };
   } else {
