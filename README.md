@@ -66,9 +66,9 @@ GamingBox/
 
 ## Prerequisites
 
-- Optional: IGDB credentials, to search for games that are not in the catalogue. Create an
+- IGDB credentials, to search for games that are not in the catalogue. Create an
   application at <https://dev.twitch.tv/console/apps> (type *Confidential*) and copy the
-  **Client ID** and the **Client Secret**.
+  **Client ID** and the **Client Secret**. (For evaluation proposes I have enabled a preloaded database so no credentials needs to be given) 
 - Optional: an OpenAI API key for AI-powered recommendations.
 
 ## Option A: run with Docker (recommended)
@@ -87,7 +87,7 @@ docker compose ps                     # wait until every container is "healthy"
 Open **http://localhost:8080**.
 
 The database is created with the [preloaded catalogue](#preloaded-catalogue), so the home screen,
-popular games, recommendations and game pages work straight away; there is no seed step.
+popular games, recommendations and game pages work straight away; there is no seed step. (In the finalized product this wouldn't bee present)  
 
 The Twitch credentials are **optional**. Without them everything works except searching for new
 games on IGDB: the search page says it is unavailable, and the Game Service logs a warning at startup.
