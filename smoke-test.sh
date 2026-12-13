@@ -66,10 +66,21 @@ check "Biblioteca sin token -> 401" 401 "d['error']['code'] == 'UNAUTHORIZED'"
 TOKEN="$SAVED_TOKEN"
 
 echo "3. Catálogo e IGDB"
+request GET "/games?sort=popular&page_size=5"
+check "Catálogo precargado (populares)" 200 "len(d['items']) > 0"
 request GET "/games/search?q=zelda"
-check "Búsqueda en IGDB" 200 "len(d) > 0 and 'igdb_id' in d[0]"
-IGDB_ID="$(json "d[0]['igdb_id']")"
-TITLE="$(json "d[0]['title']")"
+if [ "$STATUS" = "503" ] && [ "$(json "d['error']['code']")" = "IGDB_UNAVAILABLE" ]; then
+  # Sin credenciales de Twitch (o IGDB caído): se prueba con un juego del catálogo
+  check "Búsqueda no disponible sin IGDB (503 IGDB_UNAVAILABLE)" 503
+  request GET "/games?sort=popular&page_size=1"
+  IGDB_ID="$(json "d['items'][0]['igdb_id']")"
+else
+  check "Búsqueda en IGDB" 200 "len(d) > 0 and 'igdb_id' in d[0]"
+  IGDB_ID="$(json "d[0]['igdb_id']")"
+fi
+request GET "/games/igdb/$IGDB_ID"
+check "Ficha del juego" 200 "d['igdb_id'] == $IGDB_ID and 'local_id' in d"
+TITLE="$(json "d['title']")"
 echo "     Juego de prueba: $TITLE (igdb_id $IGDB_ID)"
 
 echo "4. Biblioteca (orquestación Gateway -> Game Service -> User & Library)"

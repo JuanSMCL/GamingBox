@@ -1,7 +1,7 @@
 # =====================================================================
 # GamingBox - sistema completo con Docker Compose
 # =====================================================================
-#   cp .env.example .env        (y rellena JWT_SECRET y las claves de Twitch)
+#   cp .env.example .env        (rellena JWT_SECRET; las claves de Twitch son opcionales)
 #   docker compose up --build
 #   -> http://localhost:8080
 #
@@ -30,6 +30,8 @@ services:
       - ./db/init:/docker-entrypoint-initdb.d:ro
       # Migraciones que aplica 99_migrations.sh
       - ./db/migrations:/migrations:ro
+      # Catálogo de juegos precargado que carga 99_migrations.sh al final
+      - ./db/catalog:/catalog:ro
     # Descomenta para conectar PyCharm/DBeaver a la BD de Docker en localhost:5434
     # ports:
     #   - "5434:5432"
@@ -68,8 +70,9 @@ services:
     restart: unless-stopped
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-gameboxd_user}:${POSTGRES_PASSWORD:-gameboxd_pass}@postgres:5432/${POSTGRES_DB:-gameboxd}
-      TWITCH_CLIENT_ID: ${TWITCH_CLIENT_ID:?Define TWITCH_CLIENT_ID en el fichero .env}
-      TWITCH_CLIENT_SECRET: ${TWITCH_CLIENT_SECRET:?Define TWITCH_CLIENT_SECRET en el fichero .env}
+      # Opcionales: sin ellas funciona todo salvo la búsqueda de juegos nuevos en IGDB
+      TWITCH_CLIENT_ID: ${TWITCH_CLIENT_ID:-}
+      TWITCH_CLIENT_SECRET: ${TWITCH_CLIENT_SECRET:-}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
     depends_on:

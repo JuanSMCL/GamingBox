@@ -23,27 +23,25 @@ gamesRouter.get('/search', async (req, res) => {
   res.json(await catalog.searchGames(q, limit));
 });
 
-// GET /games/genres
+// GET /games/genres  (de IGDB; si falla, de la BD)
 gamesRouter.get('/genres', async (_req, res) => {
   res.json(await catalog.listGenres());
 });
 
-// GET /games/platforms
+// GET /games/platforms  (de IGDB; si falla, de la BD)
 gamesRouter.get('/platforms', async (_req, res) => {
   res.json(await catalog.listPlatforms());
 });
 
-// GET /games/igdb/1942  -> detalle directamente desde IGDB (no guarda)
+// GET /games/igdb/1942  -> detalle desde IGDB (no guarda); si IGDB falla, desde la BD
 // Incluye local_id: el id en nuestra BD si ya está guardado (o null). El frontend lo
 // necesita para pedir las reseñas del juego (/api/games/:local_id/ratings).
+// Solo responde 503 IGDB_UNAVAILABLE si IGDB falla y el juego tampoco está en la BD.
 gamesRouter.get('/igdb/:igdbId', async (req, res) => {
   const igdbId = parseId(req.params.igdbId, 'igdbId');
-  const [game, local] = await Promise.all([
-    catalog.getIgdbGame(igdbId),
-    catalog.findLocalByIgdbId(igdbId),
-  ]);
+  const game = await catalog.getGameDetail(igdbId);
   if (!game) throw new HttpError(404, 'GAME_NOT_FOUND', 'Juego no encontrado en IGDB');
-  res.json({ ...game, local_id: local?.id ?? null });
+  res.json(game);
 });
 
 // POST /games/import  { "igdb_id": 1942 }  -> guarda/actualiza en la BD y devuelve el juego local

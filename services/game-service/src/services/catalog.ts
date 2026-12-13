@@ -18,6 +18,47 @@ export async function getIgdbGame(igdbId: number): Promise<GameDto | null> {
   return rows[0] ? toGameDto(rows[0]) : null;
 }
 
+/** IGDB caído, sin credenciales o limitando peticiones: casos en los que se usa la BD como respaldo. */
+export function isIgdbFailure(err: unknown): boolean {
+  return err instanceof IgdbUnavailableError || (err instanceof HttpError && err.code === 'IGDB_RATE_LIMIT');
+}
+
+/** Juego de la BD con la misma forma que la respuesta de IGDB (sin los ids locales de géneros/plataformas). */
+export function localToDto(game: LocalGame): GameDto {
+  const named = (items: NamedDto[]) => items.map(({ igdb_id, name }) => ({ igdb_id, name }));
+  return {
+    igdb_id: game.igdb_id,
+    title: game.title,
+    description: game.description,
+    release_date: game.release_date,
+    cover_url: game.cover_url,
+    genres: named(game.genres),
+    platforms: named(game.platforms),
+    rating: game.rating,
+    rating_count: game.rating_count,
+  };
+}
+
+export type GameDetail = GameDto & { local_id: number | null };
+
+/**
+ * Ficha de un juego por su igdb_id, con local_id (el id en nuestra BD, o null).
+ * Se pide a IGDB; si IGDB falla y el juego está en la BD, se devuelve el de la BD.
+ * Devuelve null si IGDB responde que no existe.
+ */
+export async function getGameDetail(igdbId: number): Promise<GameDetail | null> {
+  const [remote, local] = await Promise.allSettled([getIgdbGame(igdbId), games.findByIgdbId(igdbId)]);
+  if (local.status === 'rejected') throw local.reason;
+
+  if (remote.status === 'rejected') {
+    if (local.value && isIgdbFailure(remote.reason)) {
+      return { ...localToDto(local.value), local_id: local.value.id };
+    }
+    throw remote.reason;
+  }
+  return remote.value ? { ...remote.value, local_id: local.value?.id ?? null } : null;
+}
+
 // Géneros y plataformas casi nunca cambian: se guardan 24 h en memoria para no gastar peticiones
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 const listCache = new Map<string, { data: NamedDto[]; expiresAt: number }>();
@@ -26,7 +67,14 @@ async function cachedList(endpoint: 'genres' | 'platforms'): Promise<NamedDto[]>
   const hit = listCache.get(endpoint);
   if (hit && Date.now() < hit.expiresAt) return hit.data;
 
-  const rows = await igdbQuery<IgdbNamed>(endpoint, 'fields name; sort name asc; limit 500;');
+  let rows: IgdbNamed[];
+  try {
+    rows = await igdbQuery<IgdbNamed>(endpoint, 'fields name; sort name asc; limit 500;');
+  } catch (err) {
+    // Sin IGDB: los de la BD (sin cachear, para volver a IGDB en cuanto responda)
+    if (isIgdbFailure(err)) return games.listNamed(endpoint);
+    throw err;
+  }
   const data = toNamed(rows);
   listCache.set(endpoint, { data, expiresAt: Date.now() + ONE_DAY_MS });
   return data;
@@ -67,7 +115,7 @@ function isFresh(lastSyncedAt: Date | null): boolean {
  *
  * - Si ya está guardado y se sincronizó hace poco -> se devuelve sin llamar a IGDB.
  * - Si no, se pide a IGDB y se guarda (o actualiza).
- * - Si IGDB no responde pero el juego ya estaba guardado -> se devuelve lo que hay.
+ * - Si IGDB no responde (o no hay credenciales) pero el juego ya estaba guardado -> se devuelve lo que hay.
  */
 export async function importGame(igdbId: number): Promise<LocalGame> {
   const existing = await games.findByIgdbId(igdbId);
@@ -79,7 +127,7 @@ export async function importGame(igdbId: number): Promise<LocalGame> {
   try {
     dto = await getIgdbGame(igdbId);
   } catch (err) {
-    if (existing && err instanceof IgdbUnavailableError) return existing;
+    if (existing && isIgdbFailure(err)) return existing;
     throw err;
   }
 

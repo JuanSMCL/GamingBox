@@ -154,3 +154,10 @@ async function replaceLinks(
     );
   }
 }
+
+/** Géneros o plataformas guardados en la BD (respaldo cuando IGDB no responde). */
+export async function listNamed(table: 'genres' | 'platforms'): Promise<NamedDto[]> {
+  // El nombre de tabla viene de nuestro código, nunca del usuario
+  const { rows } = await pool.query<NamedDto>(`SELECT igdb_id, name FROM ${table} ORDER BY name`);
+  return rows;
+}

@@ -16,4 +16,10 @@ for f in "$DB_DIR"/init/*.sql "$DB_DIR"/migrations/*.sql; do
   PGPASSWORD=gameboxd_pass psql -h localhost -U gameboxd_user -d gameboxd -v ON_ERROR_STOP=1 -f "$f"
 done
 
+# Catálogo de juegos precargado (si existe), después de las migraciones
+if [ -f "$DB_DIR/catalog/catalog.sql" ]; then
+  echo "-> $DB_DIR/catalog/catalog.sql"
+  PGPASSWORD=gameboxd_pass psql -h localhost -U gameboxd_user -d gameboxd -v ON_ERROR_STOP=1 -f "$DB_DIR/catalog/catalog.sql"
+fi
+
 echo "Base de datos gameboxd recreada."

@@ -11,8 +11,9 @@ function required(name: string): string {
 export const config = {
   port: Number(process.env.PORT ?? 3001),
   databaseUrl: required('DATABASE_URL'),
-  twitchClientId: required('TWITCH_CLIENT_ID'),
-  twitchClientSecret: required('TWITCH_CLIENT_SECRET'),
+  // Opcionales: sin ellas el servicio arranca, pero cada llamada a IGDB responde 503 IGDB_UNAVAILABLE
+  twitchClientId: process.env.TWITCH_CLIENT_ID ?? '',
+  twitchClientSecret: process.env.TWITCH_CLIENT_SECRET ?? '',
   igdbTimeoutMs: Number(process.env.IGDB_TIMEOUT_MS ?? 8000),
   catalogRefreshDays: Number(process.env.CATALOG_REFRESH_DAYS ?? 7),
 
@@ -24,3 +25,6 @@ export const config = {
   // Horas que se reutiliza una recomendación para el mismo perfil (ahorra llamadas al LLM)
   recommendationCacheHours: Number(process.env.RECOMMENDATION_CACHE_HOURS ?? 6),
 };
+
+/** true si hay credenciales de Twitch para llamar a IGDB. */
+export const igdbConfigured = (): boolean => Boolean(config.twitchClientId && config.twitchClientSecret);

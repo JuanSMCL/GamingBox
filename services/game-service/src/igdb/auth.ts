@@ -1,4 +1,4 @@
-import { config } from '../config.js';
+import { config, igdbConfigured } from '../config.js';
 import { IgdbUnavailableError } from '../errors.js';
 
 interface TokenResponse {
@@ -10,6 +10,9 @@ interface TokenResponse {
 let cached: { token: string; expiresAt: number } | null = null;
 
 export async function getAccessToken(): Promise<string> {
+  if (!igdbConfigured()) {
+    throw new IgdbUnavailableError('IGDB no está configurado: faltan TWITCH_CLIENT_ID y TWITCH_CLIENT_SECRET');
+  }
   if (cached && Date.now() < cached.expiresAt) {
     return cached.token;
   }

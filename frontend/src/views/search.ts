@@ -1,4 +1,5 @@
 // Buscador de juegos (IGDB a través del Gateway).
+import { ApiError } from '../api/client';
 import * as API from '../api/endpoints';
 import { emptyState, errorBox, loading } from '../components/feedback';
 import { gameGrid } from '../components/gameCard';
@@ -28,7 +29,19 @@ export function searchView(page: HTMLElement, params: Params): void {
         games.length ? gameGrid(games) : emptyState('Sin resultados', `No hemos encontrado nada para "${q}".`),
       );
     } catch (err) {
-      if (q === lastQuery) results.replaceChildren(errorBox(err));
+      if (q !== lastQuery) return;
+      // IGDB caído o sin credenciales de Twitch: no es un fallo de la app, el catálogo local sigue disponible
+      if (err instanceof ApiError && err.code === 'IGDB_UNAVAILABLE') {
+        results.replaceChildren(
+          emptyState(
+            'La búsqueda no está disponible ahora mismo',
+            'Todavía puedes explorar los juegos populares.',
+            h('a', { class: 'btn', href: '#/' }, 'Ver juegos populares'),
+          ),
+        );
+        return;
+      }
+      results.replaceChildren(errorBox(err));
     }
   };
 

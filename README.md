@@ -54,9 +54,10 @@ GamingBox/
 │   ├── user-library-service/     FastAPI: users, library, ratings, statistics
 │   └── game-service/             Catalogue, IGDB, recommendations, seed:popular
 ├── db/
+│   ├── catalog/                  catalog.sql (preloaded game catalogue)
 │   ├── init/                     01_schema.sql, 02_seed.sql, 99_migrations.sh
 │   ├── migrations/               03_games_popularity.sql, ...
-│   └── scripts/                  create_db.sql, reset_local.sh (local development)
+│   └── scripts/                  create_db.sql, reset_local.sh, export_catalog.sh
 ├── docs/                         architecture, data model, OpenAPI
 ├── scripts/smoke-test.sh         end-to-end integration test of the whole system
 ├── docker-compose.yaml
@@ -65,8 +66,9 @@ GamingBox/
 
 ## Prerequisites
 
-- IGDB credentials: create an application at <https://dev.twitch.tv/console/apps>
-  (type *Confidential*) and copy the **Client ID** and the **Client Secret**.
+- Optional: IGDB credentials, to search for games that are not in the catalogue. Create an
+  application at <https://dev.twitch.tv/console/apps> (type *Confidential*) and copy the
+  **Client ID** and the **Client Secret**.
 - Optional: an OpenAI API key for AI-powered recommendations.
 
 ## Option A: run with Docker (recommended)
@@ -75,7 +77,7 @@ You need Docker and Docker Compose.
 
 ```bash
 cp .env.example .env
-# Edit .env: JWT_SECRET, TWITCH_CLIENT_ID, TWITCH_CLIENT_SECRET (and OPENAI_API_KEY if you want it)
+# Edit .env: JWT_SECRET (required); TWITCH_CLIENT_ID, TWITCH_CLIENT_SECRET and OPENAI_API_KEY are optional
 python3 -c "import secrets; print(secrets.token_hex(32))"   # value for JWT_SECRET
 
 docker compose up --build -d
@@ -84,10 +86,15 @@ docker compose ps                     # wait until every container is "healthy"
 
 Open **http://localhost:8080**.
 
-Preload popular games (used by the home screen and recommendations):
+The database is created with the [preloaded catalogue](#preloaded-catalogue), so the home screen,
+popular games, recommendations and game pages work straight away; there is no seed step.
+
+The Twitch credentials are **optional**. Without them everything works except searching for new
+games on IGDB: the search page says it is unavailable, and the Game Service logs a warning at startup.
+With them, you can also refresh or extend the catalogue from IGDB:
 
 ```bash
-docker compose exec game-service node dist/scripts/seedPopular.js 300
+docker compose exec game-service node dist/scripts/seedPopular.js 300   # optional, needs Twitch credentials
 ```
 
 Useful commands:
@@ -121,7 +128,7 @@ Requirements: PostgreSQL 16, Python 3.12+ and Node.js 22.
 
    # Game Service
    cd services/game-service && npm install && npm run dev
-   npm run seed:popular            # once, to preload popular games
+   npm run seed:popular            # optional (needs Twitch credentials): more games from IGDB
 
    # API Gateway
    cd api-gateway && npm install && npm run dev
@@ -132,6 +139,33 @@ Requirements: PostgreSQL 16, Python 3.12+ and Node.js 22.
 
    `JWT_SECRET` must be the same in the User & Library Service and in the API Gateway.
 
+## Preloaded catalogue
+
+`db/catalog/catalog.sql` is a snapshot of the game catalogue: the `games`, `genres`, `platforms`,
+`game_genres` and `game_platforms` tables, with no user data. Rows are matched by `igdb_id`, so the
+file is idempotent: it can be loaded more than once, or on top of a database that already has games,
+without duplicates.
+
+- **Docker:** `99_migrations.sh` loads it automatically, after the migrations, **only when the
+  database volume is created** (first start, or after `docker compose down -v`).
+- **Local:** `./db/scripts/reset_local.sh` loads it at the end.
+
+When IGDB is down or there are no Twitch credentials, the Game Service serves game pages, genres
+and platforms from this catalogue.
+
+Regenerate it (for example after `npm run seed:popular`):
+
+```bash
+./db/scripts/export_catalog.sh            # from the local database (port 5433)
+./db/scripts/export_catalog.sh --docker   # from the Docker database
+```
+
+Load it on an existing Docker database without deleting anything:
+
+```bash
+docker compose exec -T postgres psql -U gameboxd_user -d gameboxd < db/catalog/catalog.sql
+```
+
 ## Environment variables
 
 ### Docker (`.env` in the repository root)
@@ -139,7 +173,7 @@ Requirements: PostgreSQL 16, Python 3.12+ and Node.js 22.
 | Variable | Required | Description |
 |---|---|---|
 | `JWT_SECRET` | Yes | Secret used to sign tokens |
-| `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET` | Yes | IGDB credentials |
+| `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET` | No | IGDB credentials. Without them everything works except searching for new games |
 | `OPENAI_API_KEY` | No | Enables AI-powered recommendations |
 | `OPENAI_MODEL` | No | OpenAI model (default `gpt-4o-mini`) |
 | `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | No | Database (defaults `gameboxd` / `gameboxd_user` / `gameboxd_pass`) |
@@ -182,7 +216,8 @@ adding to the library, duplicates, statuses, ratings, validation, statistics and
 | Tables or new columns are missing in Docker | The database volume is from an older version: run `docker compose down -v` and start again |
 | `/api/health` returns `degraded` | Check `docker compose logs <service>`; it is almost always a `.env` variable |
 | Every authenticated request returns 401 | `JWT_SECRET` differs between the Gateway and the User & Library Service |
-| The home screen shows no popular games | Run the seed (`npm run seed:popular` or the Docker command above) |
+| The home screen shows no popular games | The database volume predates the catalogue: load it with the command in [Preloaded catalogue](#preloaded-catalogue), or run `docker compose down -v` |
+| The search page says search is unavailable | IGDB is down or `TWITCH_CLIENT_ID` / `TWITCH_CLIENT_SECRET` are missing or wrong (see the Game Service logs). The rest of the app keeps working with the catalogue |
 | Recommendations come without AI | Expected without `OPENAI_API_KEY`; if it is set, check the Game Service logs |
 
 ## Production deployment
@@ -193,4 +228,4 @@ as the provider's environment variables, never in the repository.
 
 ## Repository Link
 
-https://github.com/JuanSMCL/GameBoxd.git
+https://github.com/JuanSMCL/GamingBox.git

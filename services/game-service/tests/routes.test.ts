@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('../src/services/catalog.js', () => ({
   searchGames: vi.fn(),
   getIgdbGame: vi.fn(),
+  getGameDetail: vi.fn(),
   listGenres: vi.fn(),
   listPlatforms: vi.fn(),
   importGame: vi.fn(),
@@ -88,18 +89,21 @@ describe('POST /games/import', () => {
 });
 
 describe('GET /games/igdb/:igdbId', () => {
-  it('incluye local_id si el juego ya está guardado', async () => {
-    mocked.getIgdbGame.mockResolvedValue({
+  it('devuelve la ficha con local_id', async () => {
+    mocked.getGameDetail.mockResolvedValue({
       igdb_id: 1942, title: 'The Witcher 3', description: null, release_date: null, cover_url: null,
-      genres: [], platforms: [], rating: null, rating_count: null,
-    });
-    mocked.findLocalByIgdbId.mockResolvedValue({
-      id: 7, igdb_id: 1942, title: 'The Witcher 3', description: null, release_date: null, cover_url: null,
-      rating: null, rating_count: null, last_synced_at: null, genres: [], platforms: [],
+      genres: [], platforms: [], rating: null, rating_count: null, local_id: 7,
     });
     const res = await request(app).get('/games/igdb/1942');
     expect(res.status).toBe(200);
     expect(res.body.local_id).toBe(7);
+    expect(mocked.getGameDetail).toHaveBeenCalledWith(1942);
+  });
+
+  it('responde 404 si IGDB dice que el juego no existe', async () => {
+    mocked.getGameDetail.mockResolvedValue(null);
+    const res = await request(app).get('/games/igdb/1942');
+    expect(res.status).toBe(404);
   });
 });
 
